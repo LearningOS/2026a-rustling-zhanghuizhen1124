@@ -2,7 +2,6 @@
 	heap
 	This question requires you to implement a binary heap function
 */
-// I AM NOT DONE
 
 use std::cmp::Ord;
 use std::default::Default;
@@ -37,8 +36,18 @@ where
     }
 
     pub fn add(&mut self, value: T) {
-        //TODO
-    }
+
+        self.items.push(value);
+        self.count += 1;
+        let mut i = self.count;
+        while i > 1 {
+            let parent = self.parent_idx(i);
+            if !(self.comparator)(&self.items[i], &self.items[parent]) { break; }
+            self.items.swap(i, parent);
+            i = parent;
+        }
+
+}
 
     fn parent_idx(&self, idx: usize) -> usize {
         idx / 2
@@ -57,9 +66,14 @@ where
     }
 
     fn smallest_child_idx(&self, idx: usize) -> usize {
-        //TODO
-		0
-    }
+
+        let left = self.left_child_idx(idx);
+        let right = self.right_child_idx(idx);
+        if right <= self.count && (self.comparator)(&self.items[right], &self.items[left]) {
+            right
+        } else { left }
+
+}
 }
 
 impl<T> Heap<T>
@@ -84,9 +98,21 @@ where
     type Item = T;
 
     fn next(&mut self) -> Option<T> {
-        //TODO
-		None
-    }
+
+        if self.count == 0 { return None; }
+        self.items.swap(1, self.count);
+        let result = self.items.pop();
+        self.count -= 1;
+        let mut i = 1;
+        while self.children_present(i) {
+            let child = self.smallest_child_idx(i);
+            if !(self.comparator)(&self.items[child], &self.items[i]) { break; }
+            self.items.swap(i, child);
+            i = child;
+        }
+        result
+
+}
 }
 
 pub struct MinHeap;
